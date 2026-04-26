@@ -1,17 +1,18 @@
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Calendar, Activity } from "lucide-react";
+import { Activity, Plus, TrendingUp } from "lucide-react";
 import type { Patient } from "@shared/schema";
 import { format } from "date-fns";
 
 interface PatientCardProps {
   patient: Patient;
   onViewDetails?: () => void;
-  onScheduleSession?: () => void;
+  onAddRoutine?: () => void;
+  onViewProgress?: () => void;
 }
 
-export function PatientCard({ patient, onViewDetails, onScheduleSession }: PatientCardProps) {
+export function PatientCard({ patient, onViewDetails, onAddRoutine, onViewProgress }: PatientCardProps) {
   const initials = patient.name
     .split(" ")
     .map((n) => n[0])
@@ -43,21 +44,19 @@ export function PatientCard({ patient, onViewDetails, onScheduleSession }: Patie
       </CardHeader>
 
       <CardContent className="space-y-3">
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">Assigned Therapies</span>
-          <span
-            className="font-semibold"
-            data-testid={`text-therapy-count-${patient.id}`}
-          >
-            {patient.assignedTherapiesCount}
-          </span>
-        </div>
         {patient.lastSessionDate && (
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Last Session</span>
-            <span className="font-medium">
-              {format(new Date(patient.lastSessionDate), "MMM d, yyyy")}
-            </span>
+          <div className="text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Last Session</span>
+              <span className="font-medium">
+                {format(new Date(patient.lastSessionDate), "MMM d, yyyy")}
+              </span>
+            </div>
+            {patient.lastSessionRoutineName && (
+              <p className="text-xs text-muted-foreground mt-1 truncate">
+                {patient.lastSessionRoutineName}
+              </p>
+            )}
           </div>
         )}
       </CardContent>
@@ -74,14 +73,24 @@ export function PatientCard({ patient, onViewDetails, onScheduleSession }: Patie
           View Details
         </Button>
         <Button
+          variant="outline"
+          size="sm"
+          className="flex-1 gap-2"
+          onClick={onViewProgress}
+          data-testid={`button-progress-${patient.id}`}
+        >
+          <TrendingUp className="h-4 w-4" />
+          Progress
+        </Button>
+        <Button
           variant="default"
           size="sm"
           className="flex-1 gap-2"
-          onClick={onScheduleSession}
-          data-testid={`button-schedule-${patient.id}`}
+          onClick={onAddRoutine}
+          data-testid={`button-add-routine-${patient.id}`}
         >
-          <Calendar className="h-4 w-4" />
-          Schedule
+          <Plus className="h-4 w-4" />
+          Add Routine
         </Button>
       </CardFooter>
     </Card>

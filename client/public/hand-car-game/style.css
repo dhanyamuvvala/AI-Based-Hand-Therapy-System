@@ -1,0 +1,30 @@
+body {
+  text-align: center;
+  background: linear-gradient(to bottom, #87ceeb, #ffffff);
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  color: #333;
+}
+
+#video {
+  display: none;
+}
+
+#gameCanvas {
+  border: 3px solid #333;
+  border-radius: 10px;
+  background-color: #d3d3d3;
+}
+
+#restartBtn {
+  margin-top: 10px;
+  padding: 10px 20px;
+  font-size: 18px;
+  border-radius: 5px;
+  border: none;
+  background-color: #ff5050;
+  color: white;
+  cursor: pointer;
+}

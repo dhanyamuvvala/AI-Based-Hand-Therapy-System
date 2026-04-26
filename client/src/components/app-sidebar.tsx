@@ -1,4 +1,4 @@
-import { Home, Users, Calendar, Activity, Settings } from "lucide-react";
+import { Home, Users, Activity, Settings } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
@@ -17,27 +17,17 @@ import { RoleSwitcher } from "./role-switcher";
 const menuItems = [
   {
     title: "Dashboard",
-    url: "/",
+    url: "/therapist",
     icon: Home,
   },
   {
     title: "Patients",
-    url: "/patients",
+    url: "/therapist/patients",
     icon: Users,
   },
   {
-    title: "Routines",
-    url: "/routines",
-    icon: Calendar,
-  },
-  {
-    title: "Progress",
-    url: "/progress",
-    icon: Activity,
-  },
-  {
     title: "Settings",
-    url: "/settings",
+    url: "/therapist/settings",
     icon: Settings,
   },
 ];
@@ -68,11 +58,15 @@ export function AppSidebar() {
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {menuItems.map((item) => {
+                const isActive = item.url === "/therapist" 
+                  ? location === "/therapist" 
+                  : location.startsWith(item.url);
+                return (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
-                    isActive={location === item.url}
+                    isActive={isActive}
                     data-testid={`link-${item.title.toLowerCase()}`}
                   >
                     <Link href={item.url}>
@@ -81,14 +75,16 @@ export function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
+              )})}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="p-4">
-        <RoleSwitcher />
+        <div className="w-full flex justify-center">
+          <RoleSwitcher />
+        </div>
       </SidebarFooter>
     </Sidebar>
   );

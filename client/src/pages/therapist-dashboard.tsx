@@ -4,6 +4,7 @@ import { Users, Calendar, TrendingUp, Clock } from "lucide-react";
 import { StatSkeleton, ListSkeleton } from "@/components/ui/loading-skeleton";
 import { ErrorState } from "@/components/ui/error-state";
 import type { Patient, TherapySession } from "@shared/schema";
+import { format } from "date-fns";
 
 export default function TherapistDashboard() {
   const { data: patients = [], isLoading: patientsLoading, error: patientsError, refetch: refetchPatients } = useQuery<Patient[]>({
@@ -114,67 +115,43 @@ export default function TherapistDashboard() {
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card>
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-xl">Recent Activity</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {todaySessions.slice(0, 5).map((session, idx) => (
-              <div
-                key={session.id}
-                className="flex items-center justify-between py-3 border-b last:border-0"
-              >
-                <div className="flex-1">
-                  <p className="font-medium text-sm">Session #{idx + 1}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(session.scheduledDate).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </p>
+            {todaySessions.slice(0, 5).map((session, idx) => {
+              const sessionPatient = patients.find(p => p.id === session.patientId);
+              return (
+                <div
+                  key={session.id}
+                  className="flex items-center justify-between py-3 border-b last:border-0"
+                >
+                  <div className="flex-1">
+                    <p className="font-medium text-sm">
+                      {session.routineName || "Therapy Session"} - {sessionPatient?.name || "Patient"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {format(new Date(session.scheduledDate), "MMM d, yyyy 'at' h:mm a")}
+                    </p>
+                  </div>
+                  <div className={`text-xs font-medium px-2 py-1 rounded ${
+                    session.status === "completed"
+                      ? "bg-green-100 text-green-700"
+                      : session.status === "in-progress"
+                      ? "bg-blue-100 text-blue-700"
+                      : "bg-gray-100 text-gray-700"
+                  }`}>
+                    {session.status}
+                  </div>
                 </div>
-                <div className={`text-xs font-medium px-2 py-1 rounded ${
-                  session.status === "completed"
-                    ? "bg-green-100 text-green-700"
-                    : session.status === "in-progress"
-                    ? "bg-blue-100 text-blue-700"
-                    : "bg-gray-100 text-gray-700"
-                }`}>
-                  {session.status}
-                </div>
-              </div>
-            ))}
+              );
+            })}
             {todaySessions.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-8">
                 No sessions scheduled for today
               </p>
             )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-xl">Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <button className="w-full p-4 text-left border rounded-lg hover-elevate transition-all">
-              <h4 className="font-semibold text-sm mb-1">Schedule New Session</h4>
-              <p className="text-xs text-muted-foreground">
-                Create a therapy session for a patient
-              </p>
-            </button>
-            <button className="w-full p-4 text-left border rounded-lg hover-elevate transition-all">
-              <h4 className="font-semibold text-sm mb-1">Create Routine</h4>
-              <p className="text-xs text-muted-foreground">
-                Build a new therapy routine
-              </p>
-            </button>
-            <button className="w-full p-4 text-left border rounded-lg hover-elevate transition-all">
-              <h4 className="font-semibold text-sm mb-1">Review Progress</h4>
-              <p className="text-xs text-muted-foreground">
-                Check patient progress reports
-              </p>
-            </button>
           </CardContent>
         </Card>
       </div>

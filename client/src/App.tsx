@@ -8,24 +8,26 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { PatientHeader } from "@/components/patient-header";
 import NotFound from "@/pages/not-found";
+import HomePage from "@/pages/home";
+import SelectRolePage from "@/pages/select-role";
+import AuthPage from "@/pages/auth-page";
 import TherapistDashboard from "@/pages/therapist-dashboard";
 import PatientsPage from "@/pages/patients-page";
 import RoutinesPage from "@/pages/routines-page";
 import PatientDashboard from "@/pages/patient-dashboard";
 import SchedulePage from "@/pages/schedule-page";
 import ProgressPage from "@/pages/progress-page";
+import SettingsPage from "@/pages/settings-page";
 import React from "react";
 
 function TherapistRouter() {
   return (
     <Switch>
-      <Route path="/" component={TherapistDashboard} />
-      <Route path="/patients" component={PatientsPage} />
-      <Route path="/routines" component={RoutinesPage} />
-      <Route path="/progress" component={ProgressPage} />
-      <Route path="/settings">
-        <SettingsPlaceholder />
-      </Route>
+      <Route path="/therapist" component={TherapistDashboard} />
+      <Route path="/therapist/patients" component={PatientsPage} />
+      <Route path="/therapist/routines" component={RoutinesPage} />
+      <Route path="/therapist/progress" component={ProgressPage} />
+      <Route path="/therapist/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -34,42 +36,14 @@ function TherapistRouter() {
 function PatientRouter() {
   return (
     <Switch>
-      <Route path="/" component={PatientDashboard} />
-      <Route path="/schedule" component={SchedulePage} />
-      <Route path="/progress" component={ProgressPage} />
+      <Route path="/patient" component={PatientDashboard} />
+      <Route path="/patient/schedule" component={SchedulePage} />
+      <Route path="/patient/progress" component={ProgressPage} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-function SettingsPlaceholder() {
-  return (
-    <div className="flex-1 space-y-8 p-6 md:p-8">
-      <div>
-        <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-2">
-          Settings
-        </h1>
-        <p className="text-muted-foreground">Manage your preferences and account</p>
-      </div>
-      <div className="max-w-2xl">
-        <div className="space-y-4">
-          <div className="p-4 border rounded-lg">
-            <h3 className="font-semibold mb-2">Profile Settings</h3>
-            <p className="text-sm text-muted-foreground">
-              Update your profile information and preferences
-            </p>
-          </div>
-          <div className="p-4 border rounded-lg">
-            <h3 className="font-semibold mb-2">Notifications</h3>
-            <p className="text-sm text-muted-foreground">
-              Configure how you receive updates and alerts
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function AppLayout() {
   const { role } = useRole();
@@ -112,7 +86,14 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <RoleProvider>
-          <AppLayout />
+          <Switch>
+            <Route path="/" component={HomePage} />
+            <Route path="/select-role" component={SelectRolePage} />
+            <Route path="/auth" component={AuthPage} />
+            <Route>
+              <AppLayout />
+            </Route>
+          </Switch>
           <Toaster />
         </RoleProvider>
       </TooltipProvider>

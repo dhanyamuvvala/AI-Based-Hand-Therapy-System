@@ -1,32 +1,31 @@
 import { useRole } from "@/lib/role-context";
 import { Button } from "@/components/ui/button";
-import { UserCog, User } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { useLocation } from "wouter";
 
 export function RoleSwitcher() {
-  const { role, setRole } = useRole();
+  const { setRole } = useRole();
+  const [, navigate] = useLocation();
+
+  const handleSignOut = () => {
+    // Clear the role from localStorage
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("rehabverse-role");
+    }
+    setRole("therapist"); // Reset to default
+    navigate("/"); // Navigate to home/role selection
+  };
 
   return (
-    <div className="flex items-center gap-2 p-2 bg-card rounded-lg border border-card-border">
-      <Button
-        variant={role === "therapist" ? "default" : "ghost"}
-        size="sm"
-        onClick={() => setRole("therapist")}
-        className="gap-2"
-        data-testid="button-role-therapist"
-      >
-        <UserCog className="h-4 w-4" />
-        <span className="hidden sm:inline">Therapist</span>
-      </Button>
-      <Button
-        variant={role === "patient" ? "default" : "ghost"}
-        size="sm"
-        onClick={() => setRole("patient")}
-        className="gap-2"
-        data-testid="button-role-patient"
-      >
-        <User className="h-4 w-4" />
-        <span className="hidden sm:inline">Patient</span>
-      </Button>
-    </div>
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={handleSignOut}
+      className="gap-2"
+      data-testid="button-sign-out"
+    >
+      <LogOut className="h-4 w-4" />
+      <span className="hidden sm:inline">Sign Out</span>
+    </Button>
   );
 }

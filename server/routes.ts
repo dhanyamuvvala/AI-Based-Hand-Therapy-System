@@ -14,7 +14,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/patients", async (_req, res) => {
     try {
       const patients = await storage.getAllPatients();
-      res.json(patients);
+      const allSessions = await storage.getAllSessions();
+      
+      // Enrich patients with last session routine name
+      const enrichedPatients = await Promise.all(patients.map(async (patient) => {
+        const patientSessions = allSessions
+          .filter(s => s.patientId === patient.id)
+          .sort((a, b) => new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime());
+        
+        const lastSession = patientSessions[0];
+        let lastSessionRoutineName;
+        
+        if (lastSession) {
+          const routine = await storage.getRoutine(lastSession.routineId);
+          lastSessionRoutineName = routine?.name;
+        }
+        
+        return {
+          ...patient,
+          lastSessionRoutineName,
+        };
+      }));
+      
+      res.json(enrichedPatients);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch patients" });
     }
@@ -135,7 +157,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/sessions", async (_req, res) => {
     try {
       const sessions = await storage.getAllSessions();
-      res.json(sessions);
+      
+      // Enrich sessions with routine information
+      const enrichedSessions = await Promise.all(sessions.map(async (session) => {
+        const routine = await storage.getRoutine(session.routineId);
+        return {
+          ...session,
+          routineName: routine?.name || "Therapy Session",
+          exerciseType: routine?.exerciseType || "General Therapy",
+        };
+      }));
+      
+      res.json(enrichedSessions);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch sessions" });
     }
@@ -145,7 +178,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // For demo purposes, using patient-1 as the default patient
       const sessions = await storage.getSessionsByPatient("patient-1");
-      res.json(sessions);
+      
+      // Enrich sessions with routine information
+      const enrichedSessions = await Promise.all(sessions.map(async (session) => {
+        const routine = await storage.getRoutine(session.routineId);
+        return {
+          ...session,
+          routineName: routine?.name || "Therapy Session",
+          exerciseType: routine?.exerciseType || "General Therapy",
+        };
+      }));
+      
+      res.json(enrichedSessions);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch patient sessions" });
     }
@@ -183,11 +227,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/sessions", async (req, res) => {
     try {
-      const validatedData = insertTherapySessionSchema.parse(req.body);
+      // Convert scheduledDate string to Date object for validation
+      const bodyWithDate = {
+        ...req.body,
+        scheduledDate: new Date(req.body.scheduledDate)
+      };
+      const validatedData = insertTherapySessionSchema.parse(bodyWithDate);
       const session = await storage.createSession(validatedData);
       res.status(201).json(session);
     } catch (error) {
-      res.status(400).json({ error: "Invalid session data" });
+      console.error("Session creation error:", error);
+      res.status(400).json({ error: "Invalid session data", details: error });
     }
   });
 

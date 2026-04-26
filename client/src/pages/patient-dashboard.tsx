@@ -4,12 +4,15 @@ import { SessionCard } from "@/components/session-card";
 import { Calendar, TrendingUp, Clock } from "lucide-react";
 import { StatSkeleton, ListSkeleton } from "@/components/ui/loading-skeleton";
 import { ErrorState } from "@/components/ui/error-state";
+import { format } from "date-fns";
 import type { TherapySession } from "@shared/schema";
+import { useLocation } from "wouter";
 
 export default function PatientDashboard() {
   const { data: sessions = [], isLoading, error, refetch } = useQuery<TherapySession[]>({
     queryKey: ["/api/sessions/patient"],
   });
+  const [, navigate] = useLocation();
 
   const todaySessions = sessions.filter((session) => {
     const today = new Date();
@@ -36,6 +39,46 @@ export default function PatientDashboard() {
     sessions.length > 0
       ? Math.round((totalSessions / sessions.length) * 100)
       : 0;
+
+  const handleStartSession = (session: TherapySession & { routineName?: string; exerciseType?: string }) => {
+    console.log('handleStartSession called:', session);
+    console.log('Routine name:', session.routineName);
+    console.log('Exercise type:', session.exerciseType);
+    console.log('Session status:', session.status);
+    
+    // Check if session is already completed
+    if (session.status === "completed") {
+      alert('This session has already been completed. Please wait for a new session.');
+      return;
+    }
+    
+    // Check if this is a Rehab Ninja session
+    if (session.routineName === "Rehab Ninja" || session.exerciseType === "Rehab Ninja") {
+      console.log('Opening Fruit Ninja game');
+      const gameWindow = window.open('/fruit-ninja.html', '_blank');
+      
+      if (!gameWindow || gameWindow.closed || typeof gameWindow.closed === 'undefined') {
+        console.error('Pop-up blocked! Please allow pop-ups.');
+        alert('Please allow pop-ups in your browser to play the game. Check your browser settings.');
+      }
+    } else if (session.routineName === "Hand Car Game" || session.exerciseType === "Hand Car Game") {
+      console.log('Opening Hand Car Game');
+      const gameUrl = '/hand-car-game/index.html';
+      console.log('Opening URL:', gameUrl);
+      
+      const gameWindow = window.open(gameUrl, '_blank');
+      console.log('Game window opened:', gameWindow);
+      
+      if (!gameWindow || gameWindow.closed || typeof gameWindow.closed === 'undefined') {
+        console.error('Pop-up blocked! Please allow pop-ups.');
+        alert('Please allow pop-ups in your browser to play the game. Check your browser settings.');
+      }
+    } else {
+      // Handle other session types here
+      console.log('Starting session (no game):', session);
+      alert(`Starting ${session.routineName || 'therapy'} session...`);
+    }
+  };
 
   if (error) {
     return (
@@ -122,7 +165,11 @@ export default function PatientDashboard() {
             <CardContent className="space-y-4">
               {todaySessions.length > 0 ? (
                 todaySessions.map((session) => (
-                  <SessionCard key={session.id} session={session} />
+                  <SessionCard 
+                    key={session.id} 
+                    session={session}
+                    onStart={() => handleStartSession(session)}
+                  />
                 ))
               ) : (
                 <p className="text-sm text-muted-foreground text-center py-8">
@@ -143,22 +190,17 @@ export default function PatientDashboard() {
                     key={session.id}
                     className="p-4 border rounded-lg hover-elevate transition-all"
                   >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium text-sm">Session</p>
-                        <p className="text-xs text-muted-foreground">
-                          {new Date(session.scheduledDate).toLocaleDateString([], {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </p>
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {new Date(session.scheduledDate).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                    <div>
+                      <p className="font-medium text-sm mb-1">
+                        {session.routineName || "Therapy Session"}
+                      </p>
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>
+                          {format(new Date(session.scheduledDate), "MMM d, yyyy")}
+                        </span>
+                        <span>
+                          {format(new Date(session.scheduledDate), "h:mm a")}
+                        </span>
                       </div>
                     </div>
                   </div>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hand Controlled Car Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>🚗 Hand Controlled Car Game</h1>
+  <video class="input_video" id="video" autoplay></video>
+  <canvas id="gameCanvas" width="600" height="800"></canvas>
+  <button id="restartBtn" style="display:none;">Restart Game</button>
+
+  <!-- MediaPipe Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+
+  <!-- Game Logic -->
+  <script src="script.js"></script>
+</body>
+</html>

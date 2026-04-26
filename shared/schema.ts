@@ -87,13 +87,18 @@ export const insertProgressRecordSchema = createInsertSchema(progressRecords).om
 });
 
 // Types
-export type Patient = typeof patients.$inferSelect;
+export type Patient = typeof patients.$inferSelect & {
+  lastSessionRoutineName?: string;
+};
 export type InsertPatient = z.infer<typeof insertPatientSchema>;
 
 export type TherapyRoutine = typeof therapyRoutines.$inferSelect;
 export type InsertTherapyRoutine = z.infer<typeof insertTherapyRoutineSchema>;
 
-export type TherapySession = typeof therapySessions.$inferSelect;
+export type TherapySession = typeof therapySessions.$inferSelect & {
+  routineName?: string;
+  exerciseType?: string;
+};
 export type InsertTherapySession = z.infer<typeof insertTherapySessionSchema>;
 
 export type Exercise = typeof exercises.$inferSelect;
